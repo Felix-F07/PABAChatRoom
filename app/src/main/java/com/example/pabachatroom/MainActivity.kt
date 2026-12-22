@@ -4,12 +4,16 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.os.Bundle
 import android.widget.ArrayAdapter
+import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.pabachatroom.databinding.ActivityMainBinding
+import androidx.lifecycle.lifecycleScope
+import androidx.core.content.edit
+import kotlinx.coroutines.launch
 class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -45,6 +49,26 @@ class MainActivity : AppCompatActivity() {
             }
             adapter = chatAdapter
         }
+
+        binding.btnAuth.setOnClickListener {
+            if (savedUsername.isEmpty()) {
+                val inputName: String = binding.etSender.text.toString().trim()
+
+                if (inputName.isEmpty()) {
+                    Toast.makeText(
+                        this,
+                        "Nama tidak boleh kosong",
+                        Toast.LENGTH_SHORT
+                    ).show()
+
+                    return@setOnClickListener
+                }
+
+                loginWithUniqueCheck(inputName, prefs)
+            } else {
+                logoutUser(prefs)
+            }
+        }
     }
     private lateinit var chatAdapter: ChatAdapter
 
@@ -61,4 +85,51 @@ class MainActivity : AppCompatActivity() {
         "Ungu" to "#F3E8FF",
         "Oranye" to "#FFEDD5"
     )
+
+    private fun loginWithUniqueCheck(inputName: String, prefs: SharedPreferences) {
+        binding.btnAuth.isEnabled = false
+        binding.btnAuth.text = "Cek..."
+
+        lifecycleScope.launch {
+            try {
+                val isTaken: Boolean = ChatClient.service.getActiveUsers()
+                    .any { it.username.equals(inputName, ignoreCase = true) }
+
+                if (isTaken) {
+                    Toast.makeText(
+                        this@MainActivity,
+                        "Nickname sudah dipakai!",
+                        Toast.LENGTH_SHORT
+                    ).show()
+
+                    return@launch
+                }
+
+                val user: ActiveUser = ChatClient.service.registerUser(
+                    ActiveUser(username = inputName)
+                )
+
+                savedUsername = user.username
+                savedUserId = user.id.orEmpty()
+
+                prefs.edit {
+                    putString("username", savedUsername)
+                    putString("userId", savedUserId)
+                    putInt("colorIndex", binding.spinnerColor.selectedItemPosition)
+                }
+
+                chatAdapter.updateData(currentMessages, savedUsername)
+
+            } catch (e: Exception) {
+                Toast.makeText(
+                    this@MainActivity,
+                    "Gagal: ${e.localizedMessage}",
+                    Toast.LENGTH_SHORT
+                ).show()
+            } finally {
+                binding.btnAuth.isEnabled = true
+                updateSessionUI(savedUsername.isNotEmpty())
+            }
+        }
+    }
 }

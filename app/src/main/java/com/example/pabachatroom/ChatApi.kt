@@ -35,11 +35,11 @@ interface ChatApiService {
     suspend fun sendMessage(@Body message: ChatMessage): ChatMessage
 
     @GET("users")
-    suspend fun getUsers(): List<ActiveUser>
+    suspend fun getActiveUsers(): List<ActiveUser>
 
     @POST("users")
-    suspend fun addUser(@Body user: ActiveUser): ActiveUser
+    suspend fun registerUser(@Body user: ActiveUser): ActiveUser
 
     @DELETE("users/{id}")
-    suspend fun deleteUser(@Path("id") id: String): ActiveUser
+    suspend fun removeUser(@Path("id") userId: String)
 }
