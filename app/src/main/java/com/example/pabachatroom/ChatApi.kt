@@ -1,4 +1,7 @@
 package com.example.pabachatroom
+import retrofit2.Retrofit
+import retrofit2.converter.gson.GsonConverterFactory
+import retrofit2.http.*
 
 data class ChatMessage(
     val id: String? = null,
@@ -11,3 +14,32 @@ data class ActiveUser(
     val id: String? = null,
     val username: String
 )
+
+object ChatClient {
+    private const val BASE_URL = "https://6b101298c997849d0c515965.mockapi.io/apikelas/v1/"
+
+    val service: ChatApiService by lazy {
+        Retrofit.Builder()
+            .baseUrl(BASE_URL)
+            .addConverterFactory(GsonConverterFactory.create())
+            .build()
+            .create(ChatApiService::class.java)
+    }
+}
+
+interface ChatApiService {
+    @GET("messages")
+    suspend fun getMessages(): List<ChatMessage>
+
+    @POST("messages")
+    suspend fun sendMessage(@Body message: ChatMessage): ChatMessage
+
+    @GET("users")
+    suspend fun getUsers(): List<ActiveUser>
+
+    @POST("users")
+    suspend fun addUser(@Body user: ActiveUser): ActiveUser
+
+    @DELETE("users/{id}")
+    suspend fun deleteUser(@Path("id") id: String): ActiveUser
+}
