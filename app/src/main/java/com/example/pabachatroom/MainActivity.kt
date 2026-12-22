@@ -14,6 +14,8 @@ import com.example.pabachatroom.databinding.ActivityMainBinding
 import androidx.lifecycle.lifecycleScope
 import androidx.core.content.edit
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.delay
 class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -67,6 +69,23 @@ class MainActivity : AppCompatActivity() {
                 loginWithUniqueCheck(inputName, prefs)
             } else {
                 logoutUser(prefs)
+            }
+        }
+
+        lifecycleScope.launch {
+            while (isActive) {
+                loadMessages()
+                delay(3000)
+            }
+        }
+
+        binding.btnSend.setOnClickListener {
+            val text: String = binding.etMessage.text.toString().trim()
+            val selectedColorHex: String = colorOptions[binding.spinnerColor.selectedItemPosition].second
+
+            if (savedUsername.isNotEmpty() && text.isNotEmpty()) {
+                binding.etMessage.text.clear()
+                sendNewMessage(sender = savedUsername, message = text, selectedColorHex)
             }
         }
     }
@@ -130,6 +149,71 @@ class MainActivity : AppCompatActivity() {
                 binding.btnAuth.isEnabled = true
                 updateSessionUI(savedUsername.isNotEmpty())
             }
+        }
+    }
+
+    private fun logoutUser(prefs: SharedPreferences) {
+        binding.btnAuth.isEnabled = false
+
+        lifecycleScope.launch {
+            try {
+                if (savedUserId.isNotEmpty()) {
+                    ChatClient.service.removeUser(savedUserId)
+                }
+            } catch (e: Exception) {
+            } finally {
+                savedUsername = ""
+                savedUserId = ""
+
+                prefs.edit().remove("username").remove("userId").apply()
+                binding.etSender.text.clear()
+
+                binding.btnAuth.isEnabled = true
+                updateSessionUI(false)
+                chatAdapter.updateData(currentMessages, "")
+            }
+        }
+    }
+
+    private suspend fun loadMessages() {
+        try {
+            currentMessages = ChatClient.service.getMessages()
+            chatAdapter.updateData(currentMessages, savedUsername)
+
+        } catch (e: Exception) {
+            android.util.Log.e("ChatRoom", "Gagal mengambil pesan", e)
+        }
+    }
+
+    private fun sendNewMessage(
+        sender: String,
+        message: String,
+        color: String
+    ) {
+        lifecycleScope.launch {
+            try {
+                val newMessage = ChatMessage(sender = sender, message = message, color = color)
+                ChatClient.service.sendMessage(newMessage)
+                loadMessages()
+
+            } catch (e: Exception) {
+                Toast.makeText(
+                    this@MainActivity,
+                    "Gagal mengirim pesan",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+        }
+    }
+
+    private fun updateSessionUI(isLoggedIn: Boolean) {
+        binding.etSender.isEnabled = !isLoggedIn
+        binding.etMessage.isEnabled = isLoggedIn
+        binding.btnSend.isEnabled = isLoggedIn
+        binding.btnAuth.text = if (isLoggedIn) "Keluar" else "Mulai"
+
+        if (isLoggedIn) {
+            binding.etSender.setText(savedUsername)
         }
     }
 }
