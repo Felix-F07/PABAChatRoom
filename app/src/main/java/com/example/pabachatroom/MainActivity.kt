@@ -1,5 +1,7 @@
 package com.example.pabachatroom
 
+import android.content.Context
+import android.content.SharedPreferences
 import android.os.Bundle
 import android.widget.ArrayAdapter
 import androidx.activity.enableEdgeToEdge
@@ -23,6 +25,11 @@ class MainActivity : AppCompatActivity() {
             this,
             android.R.layout.simple_spinner_dropdown_item,
             colorOptions.map { it.first }
+        )
+
+        val prefs: SharedPreferences = getSharedPreferences(
+            "ChatPrefs",
+            Context.MODE_PRIVATE
         )
     }
     private lateinit var chatAdapter: ChatAdapter
