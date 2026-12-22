@@ -48,6 +48,12 @@ class ChatAdapter(
         }
     }
 
+    fun updateData(newMessages: List<ChatMessage>, user: String) {
+        messages = newMessages
+        currentUser = user
+        notifyDataSetChanged()
+    }
+
     companion object {
         private const val VIEW_TYPE_RIGHT = 1
         private const val VIEW_TYPE_LEFT = 2
