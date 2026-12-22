@@ -44,7 +44,5 @@ class ChatAdapter(
         }
     }
 
-    override fun getItemCount(): Int {
-        TODO("Not yet implemented")
-    }
+    override fun getItemCount(): Int = messages.size
 }
