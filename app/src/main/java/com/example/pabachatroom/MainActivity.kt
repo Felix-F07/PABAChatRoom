@@ -22,4 +22,13 @@ class MainActivity : AppCompatActivity() {
     private var currentMessages: List<ChatMessage> = emptyList()
     private var savedUsername: String = ""
     private var savedUserId: String = ""
+
+    private val colorOptions: List<Pair<String, String>> = listOf(
+        "Biru" to "#DBEAFE",
+        "Hijau" to "#DCFCE7",
+        "Kuning" to "#FEF9C3",
+        "Pink" to "#FCE7F3",
+        "Ungu" to "#F3E8FF",
+        "Oranye" to "#FFEDD5"
+    )
 }
