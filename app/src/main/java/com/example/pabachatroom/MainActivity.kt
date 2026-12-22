@@ -17,4 +17,9 @@ class MainActivity : AppCompatActivity() {
             insets
         }
     }
+    private lateinit var chatAdapter: ChatAdapter
+
+    private var currentMessages: List<ChatMessage> = emptyList()
+    private var savedUsername: String = ""
+    private var savedUserId: String = ""
 }
