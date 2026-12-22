@@ -177,31 +177,36 @@ class MainActivity : AppCompatActivity() {
 
     private suspend fun loadMessages() {
         try {
-            currentMessages = ChatClient.service.getMessages()
-            chatAdapter.updateData(currentMessages, savedUsername)
+            val messages: List<ChatMessage> = ChatClient.service.getMessages()
+            if (messages != currentMessages) {
+                val isNewMessageAdded: Boolean = messages.size > currentMessages.size
+                currentMessages = messages
+                chatAdapter.updateData(currentMessages, savedUsername)
 
+                if (isNewMessageAdded && currentMessages.isNotEmpty()) {
+                    binding.rvChat.scrollToPosition(currentMessages.size - 1)
+                }
+            }
         } catch (e: Exception) {
-            android.util.Log.e("ChatRoom", "Gagal mengambil pesan", e)
         }
     }
 
-    private fun sendNewMessage(
-        sender: String,
-        message: String,
-        color: String
-    ) {
+    private fun sendNewMessage(sender: String, message: String, colorHex: String) {
         lifecycleScope.launch {
             try {
-                val newMessage = ChatMessage(sender = sender, message = message, color = color)
-                ChatClient.service.sendMessage(newMessage)
+                val newChat = ChatMessage(
+                    sender = sender,
+                    message = message,
+                    color = colorHex
+                )
+                ChatClient.service.sendMessage(newChat)
                 loadMessages()
 
             } catch (e: Exception) {
                 Toast.makeText(
                     this@MainActivity,
                     "Gagal mengirim pesan",
-                    Toast.LENGTH_SHORT
-                ).show()
+                    Toast.LENGTH_SHORT).show()
             }
         }
     }
