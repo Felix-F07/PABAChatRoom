@@ -31,6 +31,11 @@ class MainActivity : AppCompatActivity() {
             "ChatPrefs",
             Context.MODE_PRIVATE
         )
+
+        savedUsername = prefs.getString("username", "") ?: ""
+        savedUserId = prefs.getString("userId", "") ?: ""
+        val savedColorIndex: Int = prefs.getInt("colorIndex", 0)
+        binding.spinnerColor.setSelection(savedColorIndex)
     }
     private lateinit var chatAdapter: ChatAdapter
 
