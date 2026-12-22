@@ -1,27 +1,36 @@
 package com.example.pabachatroom
 
 import android.os.Bundle
+import android.widget.ArrayAdapter
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-
+import com.example.pabachatroom.databinding.ActivityMainBinding
 class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        setContentView(R.layout.activity_main)
+        binding = ActivityMainBinding.inflate(layoutInflater)
+        setContentView(binding.root)
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
             insets
         }
+
+        binding.spinnerColor.adapter = ArrayAdapter(
+            this,
+            android.R.layout.simple_spinner_dropdown_item,
+            colorOptions.map { it.first }
+        )
     }
     private lateinit var chatAdapter: ChatAdapter
 
     private var currentMessages: List<ChatMessage> = emptyList()
     private var savedUsername: String = ""
     private var savedUserId: String = ""
+    private lateinit var binding: ActivityMainBinding
 
     private val colorOptions: List<Pair<String, String>> = listOf(
         "Biru" to "#DBEAFE",
