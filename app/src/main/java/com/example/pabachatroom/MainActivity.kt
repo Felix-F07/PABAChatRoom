@@ -8,6 +8,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.pabachatroom.databinding.ActivityMainBinding
 class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -36,6 +37,14 @@ class MainActivity : AppCompatActivity() {
         savedUserId = prefs.getString("userId", "") ?: ""
         val savedColorIndex: Int = prefs.getInt("colorIndex", 0)
         binding.spinnerColor.setSelection(savedColorIndex)
+
+        chatAdapter = ChatAdapter(messages = emptyList(), currentUser = savedUsername)
+        binding.rvChat.apply {
+            layoutManager = LinearLayoutManager(this@MainActivity).apply {
+                stackFromEnd = true
+            }
+            adapter = chatAdapter
+        }
     }
     private lateinit var chatAdapter: ChatAdapter
 
